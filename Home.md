@@ -2,7 +2,7 @@
 
 A React component library showcasing common React design patterns, built with TypeScript, Storybook, and Jest.
 
-> **Status: in active development.** `Tabs`, `Accordion`, and `Toggle` are complete. See the [README](https://github.com/yourusername/react-ui-lib#status) for quick start.
+> **Status: in active development.** `Tabs`, `Accordion`, and `Toggle` are complete. See the [README](https://github.com/olga-ovseychik/react-component-library/blob/main/README.md) for quick start.
 
 ---
 
