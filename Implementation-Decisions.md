@@ -107,6 +107,61 @@ function toggleMultiple(id: string, openedItems?: string[]): string[] {
 
 ---
 
+## Imperative API for Toast, Not a Component or Context
+ 
+**Decision:** `Toast` is triggered via a plain JS object (`toast.success("done")`) rather than a React component with props or a Context provider.
+ 
+**Reasons:**
+- Notifications are inherently decoupled from the component that triggers them - a form deep in the tree shouldn't need to know about a toast provider above it
+- An imperative API matches how developers actually think about notifications: "fire and forget"
+- No wrapping provider needed at the call site - only `<ToastContainer />` at the root
+**Trade-off:** The store lives outside React, so it can't use React features directly. `useSyncExternalStore` is the explicit bridge that keeps the component tree in sync with the external store.
+ 
+---
+ 
+## External Store Over Context for Toast
+ 
+**Decision:** Toast state lives in a plain JS module (external store) rather than React Context.
+ 
+**Reasons:**
+- Context requires a provider wrapping the component that triggers the toast - that's the exact coupling we want to avoid
+- A plain JS module can be imported and called from anywhere: event handlers, async functions, utility modules
+- `useSyncExternalStore` is the React 18 built-in designed precisely for this pattern - subscribing a component to an external store with correct tearing prevention
+**Trade-off:** The store has no access to React features. Auto-dismiss uses `setTimeout` rather than `useEffect`, and the store must be reset manually in tests (no React lifecycle to hook into).
+ 
+---
+ 
+## `useSyncExternalStore` Over `useState` + `useEffect` for Store Subscription
+ 
+**Decision:** `useToastStore` uses `useSyncExternalStore` to subscribe to the external store rather than a `useState` + `useEffect` combination.
+ 
+**Reasons:**
+- `useSyncExternalStore` is the correct React 18 primitive for external store subscriptions - it handles concurrent mode tearing out of the box
+- A `useState` + `useEffect` approach would require careful cleanup and could miss updates between render and effect execution
+- Makes the intent explicit: this hook is reading from an external source, not managing local state
+```ts
+function useToastStore() {
+  return useSyncExternalStore(
+    toastsStore.subscribe,
+    toastsStore.getSnapshot
+  )
+}
+```
+ 
+---
+ 
+## `reset()` Method on the Store for Test Isolation
+ 
+**Decision:** The store exposes a `reset()` method that clears all toasts and subscribers.
+ 
+**Reasons:**
+- The store is a module-level singleton - its state persists between tests since Node caches modules
+- Without `reset()`, tests depend on execution order, which makes them brittle
+- Called in `beforeEach`, it guarantees every test starts from a clean slate
+**Trade-off:** `reset()` is only meaningful in tests - it's a testing seam on an otherwise production module. Acceptable given the alternative (order-dependent test failures).
+ 
+---
+
 ## `Readonly<Props>` on All Components
 
 **Decision:** All component prop objects are typed as `Readonly<Props>`.
