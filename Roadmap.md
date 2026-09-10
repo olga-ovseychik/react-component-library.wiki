@@ -6,8 +6,7 @@
 
 | Component | Pattern | What it adds                                                                                              |
 |---|---|-----------------------------------------------------------------------------------------------------------|
-| `Combobox` / `Autocomplete` | Headless custom hook (`useCombobox`) | Returns state + prop getters; consumer owns markup - a step beyond render props                           |
-| `Toast` | Imperative API + external store | `toast.success("done")` called from anywhere; shows when hook-based global state fits better than Context |
+| `Combobox` / `Autocomplete` | Headless custom hook (`useCombobox`) | Returns state + prop getters; consumer owns markup - a step beyond render props                           
 
 ### API & TypeScript
 
