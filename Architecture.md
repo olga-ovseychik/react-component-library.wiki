@@ -24,9 +24,18 @@ src/
 │   │   ├── hooks/
 │   │   ├── stories/
 │   │   └── __tests__/
-│   └── Toggle/
-│       ├── Toggle.tsx
+│   ├── Toggle/
+│   │   ├── Toggle.tsx
+│   │   ├── types.ts
+│   │   ├── stories/
+│   │   └── __tests__/
+│   └── Toast/
+│       ├── ToastContainer.tsx
+│       ├── store.ts
+│       ├── toast.ts
 │       ├── types.ts
+│       ├── hooks/
+│       │   └── useToastStore.ts
 │       ├── stories/
 │       └── __tests__/
 ├── hooks/
@@ -51,6 +60,7 @@ Each component is chosen to demonstrate a *different* React pattern:
 | `Tabs` | Compound Components | Parent owns state; children communicate via Context |
 | `Accordion` | Compound Components + Controlled/Uncontrolled | Same as Tabs, plus `useControllable` and discriminated union props |
 | `Toggle` | Render Props | Component owns state/behavior; consumer owns markup |
+| `Toast` | Imperative API + External Store | State lives outside React; `useSyncExternalStore` bridges it into the component tree |
 | `useControllable` | Custom Hook (utility) | Decides whether state lives inside or outside the component |
 
 ## Build Output
@@ -84,6 +94,7 @@ The library has no external state dependencies. All state lives in React:
 | Shared state between compound children | React Context | Avoids prop drilling without an external library |
 | Local component state | `useState` | Simple, built-in |
 | Controlled/uncontrolled bridge | `useControllable` hook | Single implementation supports both modes |
+| Global notification state | External store + `useSyncExternalStore` | State lives outside React so it can be triggered imperatively from anywhere; `useSyncExternalStore` syncs it into the component tree |
 
 ## TypeScript Conventions
 
