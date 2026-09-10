@@ -74,6 +74,30 @@ Consumer renders <Toggle>
 
 `Toggle` renders no markup of its own - the entire visual layer is delegated to the consumer via the render prop (`children` as a function).
 
+## Toast
+ 
+```
+Consumer calls toast.success("Saved!")
+  └── toast.success → addToast({ id, message, type: 'success' })
+        └── toasts array updated → emitChange()
+              └── emitChange loops subscribers → calls each fn()
+                    └── useSyncExternalStore detects snapshot change
+                          └── ToastContainer re-renders with new toast list
+                                └── auto-dismiss: setTimeout → removeToast(id)
+                                      └── emitChange() → ToastContainer re-renders
+```
+ 
+The store is a plain JS module - it has no knowledge of React. `useSyncExternalStore` is the only bridge between the store and the component tree. `ToastContainer` must be rendered once at the app root; the imperative `toast.*` calls work from anywhere without any wrapping provider.
+ 
+```
+Consumer renders <ToastContainer />   [once, at app root]
+ 
+Consumer code anywhere in the tree:
+  toast.success("Done")   → store updated → ToastContainer re-renders
+  toast.error("Failed")   → store updated → ToastContainer re-renders
+  toast.dismiss(id)       → store updated → ToastContainer re-renders
+```
+
 ## useControllable (internal)
 
 ```
