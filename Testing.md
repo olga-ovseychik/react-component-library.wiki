@@ -1,58 +1,72 @@
 # Testing
-
+ 
 ## Overview
-
-Tests focus on behavior and edge cases rather than implementation details.
-
----
-
-## Coverage Breakdown
-
-| Area | Files | What's tested |
+ 
+Overall coverage:
+ 
+| Metric | Coverage | |
 |---|---|---|
-| `components/Accordion` | 4 files | Accordion root, Item, Title, Content |
-| `components/Toggle` | 1 file | Controlled and uncontrolled behavior |
-| `components/Tabs` | 3 files | Tabs root, Labels, Contents |
-
+| Statements | 88.18% | 112/127 |
+| Branches | 76.19% | 32/42 |
+| Functions | 84.44% | 38/45 |
+| Lines | 88.33% | 106/120 |
+ 
 ---
-
+ 
+## Coverage Breakdown
+ 
+| Area | Statements | Branches | Functions | Lines |
+|---|---|---|---|---|
+| `components/Accordion` | 75.55% | 69.23% | 66.66% | 76.74% |
+| `components/Tabs` | 88.88% | 100% | 71.42% | 88.88% |
+| `components/Tabs/hooks` | 83.33% | 50% | 100% | 83.33% |
+| `components/Toast` | 97.61% | 100% | 94.73% | 97.36% |
+| `components/Toggle` | 100% | 100% | 100% | 100% |
+| `src/hooks` | 100% | 83.33% | 100% | 100% |
+| `src/utils` | 100% | 100% | 100% | 100% |
+ 
+---
+ 
 ## What's Well Covered
-
-| Area | Notes |
-|---|---|
-| `Accordion` | Open/close toggle, defaultValue, controlled mode, multiple mode |
-| `Toggle` | Uncontrolled state change, controlled `onChange` call, render prop invocation |
-| `Tabs` | Active tab switching, label rendering, content rendering |
-
+ 
+| Area | Statements | Notes |
+|---|---|---|
+| `components/Toggle` | 100% | Controlled and uncontrolled behavior |
+| `components/Toast` | 97.61% | Store logic, `useToastStore` hook, `ToastContainer` |
+| `src/hooks` | 100% | `useControllable` - all paths covered |
+| `src/utils` | 100% | Utility functions |
+| `components/Tabs` | 88.88% | Active tab switching, label rendering, content rendering |
+ 
 ---
-
+ 
 ## What's Not Covered
-
-| Area | Why |
-|---|---|
-| `useControllable` hook | Covered indirectly through `Accordion` and `Toggle` tests |
-| Storybook stories | Visual/interaction testing handled in Storybook; not duplicated in Jest |
-| `AccordionItem` deep nesting | Basic rendering covered; recursive tree scenarios not tested |
-
+ 
+| Area | Statements | Why |
+|---|---|---|
+| `components/Accordion` | 75.55% | Multiple mode edge cases and some branch paths not tested |
+| `components/Tabs/hooks` | 83.33% | 50% branch coverage - error throw path in context hook not tested |
+| Storybook stories | - | Visual/interaction testing handled in Storybook; not duplicated in Jest |
+ 
 ---
-
+ 
 ## Test Types
-
+ 
 | Type                         | What's covered |
 |------------------------------|---|
 | **Component - render**       | Correct output given props, default state, conditional rendering |
 | **Component - interaction**  | User clicks, state changes, `onChange` called with correct value |
 | **Component - controlled**   | External `value` drives UI; `onChange` called but UI doesn't self-update |
 | **Component - uncontrolled** | UI updates on interaction without external state |
-
+| **Store**                    | Pure JS module logic - add, remove, subscribe, unsubscribe, reset |
+ 
 ---
-
+ 
 ## Testing Controlled vs Uncontrolled
-
+ 
 These two modes require different assertions:
-
+ 
 **Uncontrolled** - assert that the UI visibly changes after interaction:
-
+ 
 ```ts
 test('should show content when title is clicked', async () => {
   render(
@@ -63,18 +77,18 @@ test('should show content when title is clicked', async () => {
       </Accordion.Item>
     </Accordion>
   )
-
+ 
   await userEvent.click(screen.getByText('Title'))
   expect(screen.getByText('Content')).toBeVisible()
 })
 ```
-
+ 
 **Controlled** - assert that `onChange` is called with the correct value; don't expect the UI to update (the mock doesn't update `value`):
-
+ 
 ```ts
 test('should call onChange with true when checkbox is clicked', async () => {
   const onChange = jest.fn()
-
+ 
   render(
     <Toggle value={false} onChange={onChange}>
       {(isOn, toggle) => (
@@ -82,18 +96,18 @@ test('should call onChange with true when checkbox is clicked', async () => {
       )}
     </Toggle>
   )
-
+ 
   await userEvent.click(screen.getByRole('checkbox'))
   expect(onChange).toHaveBeenCalledWith(true)
 })
 ```
-
+ 
 ---
-
+ 
 ## Test Naming Convention
-
+ 
 Test names describe the specific condition and expected outcome:
-
+ 
 ```
 ✓ should call onChange with true when checkbox is clicked
 ✓ should show content when title is clicked in uncontrolled mode
@@ -101,13 +115,13 @@ Test names describe the specific condition and expected outcome:
 ✗ should render correctly  ← too vague; doesn't say what broke
 ✗ works                    ← no condition, no outcome
 ```
-
+ 
 If the test fails, the name alone should tell you what's broken without reading the test body.
-
+ 
 ---
-
+ 
 ## Running Tests
-
+ 
 ```bash
 npm test                          # run all tests
 npm test -- --watch               # watch mode
